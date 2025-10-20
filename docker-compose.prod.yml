@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  web:
+    build: 
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: php-apache-prod
+    ports:
+      - "80:80"
+    volumes:
+      - ./www:/var/www/html
+    restart: unless-stopped
+    networks:
+      - app-network-prod
+
+  db:
+    image: mysql:8.0
+    container_name: mysql-db-prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - db_data_prod:/var/lib/mysql
+      - ./config/my.cnf:/etc/mysql/conf.d/custom.cnf
+    restart: unless-stopped
+    networks:
+      - app-network-prod
+    command: --default-authentication-plugin=mysql_native_password
+
+volumes:
+  db_data_prod:
+
+networks:
+  app-network-prod:
+    driver: bridge
